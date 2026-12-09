@@ -21,18 +21,21 @@ import androidx.compose.ui.unit.dp
 import com.example.ternakku.repository.Resource
 import com.example.ternakku.viewmodel.AuthViewModel
 
+// Layar autentikasi untuk masuk ke aplikasi menggunakan email dan password
 @Composable
 fun LoginScreen(
     authViewModel: AuthViewModel,
     onLoginSuccess: () -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
+    // Menyimpan input email, password, visibilitas sandi, dan memantau status login dari ViewModel
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
     val loginState by authViewModel.loginState.collectAsState()
 
+    // Otomatis berpindah ke halaman Katalog dan mereset state jika login berhasil
     LaunchedEffect(loginState) {
         if (loginState is Resource.Success) {
             authViewModel.resetStates()
@@ -40,6 +43,7 @@ fun LoginScreen(
         }
     }
 
+    // Kerangka tampilan utama berisi ikon logo, judul aplikasi, dan formulir login
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -72,6 +76,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            // Kolom input teks untuk email dan password lengkap dengan fitur tampilkan/sembunyikan sandi
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
@@ -105,6 +110,7 @@ fun LoginScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
+            // Menampilkan pesan error jika kredensial salah, tombol Masuk dengan loading, dan tautan ke halaman Register
             if (loginState is Resource.Error) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(

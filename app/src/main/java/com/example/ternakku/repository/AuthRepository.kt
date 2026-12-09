@@ -8,10 +8,13 @@ import com.example.ternakku.network.ApiService
 import com.example.ternakku.network.TokenManager
 import java.io.IOException
 
+// Repository untuk mengelola alur autentikasi pengguna (Login, Register, dan manajemen sesi token)
 class AuthRepository(
     private val apiService: ApiService,
     private val tokenManager: TokenManager
 ) {
+
+    // Mengirim kredensial login ke API, menyimpan token JWT ke TokenManager jika berhasil, dan menangani error
     suspend fun login(email: String, password: String): Resource<LoginResponse> {
         return try {
             val response = apiService.login(LoginRequest(email.trim(), password))
@@ -39,6 +42,7 @@ class AuthRepository(
         }
     }
 
+    // Mengirim data pendaftaran akun baru ke endpoint register dan memproses respons dari server
     suspend fun register(
         username: String,
         email: String,
@@ -64,10 +68,13 @@ class AuthRepository(
         }
     }
 
+    // Mengecek apakah pengguna masih memiliki token login yang tersimpan
     fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
 
+    // Mengambil username pengguna yang sedang login dari penyimpanan lokal
     fun getUsername(): String = tokenManager.getUsername()
 
+    // Menghapus token dan data sesi dari penyimpanan lokal saat pengguna logout
     fun logout() {
         tokenManager.clearAuthData()
     }

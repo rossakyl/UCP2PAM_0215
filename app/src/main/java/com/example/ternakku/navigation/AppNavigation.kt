@@ -19,17 +19,23 @@ fun AppNavigation(
     authViewModel: AuthViewModel,
     hewanViewModel: HewanViewModel
 ) {
+    // Membuat controller untuk mengatur perpindahan dan tumpukan layar (back stack)
     val navController = rememberNavController()
+
+    // Menentukan layar awal: jika sudah punya token JWT langsung ke Katalog, jika belum ke Login
     val startDestination = if (authViewModel.isLoggedIn()) "katalog" else "login"
 
+    // Wadah utama untuk mendaftarkan seluruh rute navigasi aplikasi
     NavHost(
         navController = navController,
         startDestination = startDestination
     ) {
+        // Rute halaman Login
         composable("login") {
             LoginScreen(
                 authViewModel = authViewModel,
                 onLoginSuccess = {
+                    // Pindah ke Katalog dan hapus Login dari riwayat agar tombol Back tidak kembali ke Login
                     navController.navigate("katalog") {
                         popUpTo("login") { inclusive = true }
                     }
@@ -40,10 +46,12 @@ fun AppNavigation(
             )
         }
 
+        // Rute halaman Registrasi akun baru
         composable("register") {
             RegisterScreen(
                 authViewModel = authViewModel,
                 onRegisterSuccess = {
+                    // Kembali ke halaman Login setelah daftar berhasil
                     navController.popBackStack()
                 },
                 onNavigateBack = {
@@ -52,17 +60,20 @@ fun AppNavigation(
             )
         }
 
+        // Rute halaman utama Katalog Ternak
         composable("katalog") {
             KatalogScreen(
                 authViewModel = authViewModel,
                 hewanViewModel = hewanViewModel,
                 onNavigateToDetail = { hewanId ->
+                    // Kirim ID hewan menuju halaman detail
                     navController.navigate("detail/$hewanId")
                 },
                 onNavigateToCreate = {
                     navController.navigate("create")
                 },
                 onLogout = {
+                    // Kembali ke Login dan bersihkan seluruh riwayat layar (popUpTo 0)
                     navController.navigate("login") {
                         popUpTo(0) { inclusive = true }
                     }
@@ -70,10 +81,12 @@ fun AppNavigation(
             )
         }
 
+        // Rute halaman Detail Hewan dengan menerima parameter ID bertipe Int
         composable(
             route = "detail/{hewanId}",
             arguments = listOf(navArgument("hewanId") { type = NavType.IntType })
         ) { backStackEntry ->
+            // Mengambil nilai hewanId dari argumen rute navigasi
             val hewanId = backStackEntry.arguments?.getInt("hewanId") ?: return@composable
             DetailHewanScreen(
                 hewanId = hewanId,
@@ -87,6 +100,7 @@ fun AppNavigation(
             )
         }
 
+        // Rute halaman Form Tambah Data Ternak (hewanId = null menandakan mode Tambah)
         composable("create") {
             FormHewanScreen(
                 hewanId = null,
@@ -97,10 +111,12 @@ fun AppNavigation(
             )
         }
 
+        // Rute halaman Form Edit Data Ternak berdasarkan ID hewan yang dipilih
         composable(
             route = "edit/{hewanId}",
             arguments = listOf(navArgument("hewanId") { type = NavType.IntType })
         ) { backStackEntry ->
+            // Mengambil nilai hewanId untuk memuat data lama ke dalam form
             val hewanId = backStackEntry.arguments?.getInt("hewanId") ?: return@composable
             FormHewanScreen(
                 hewanId = hewanId,

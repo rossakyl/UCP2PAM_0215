@@ -2,6 +2,7 @@ package com.example.ternakku.repository
 
 import org.json.JSONObject
 
+// Wrapper class untuk merepresentasikan status proses request API (diam, loading, berhasil, atau gagal)
 sealed class Resource<out T> {
     data object Idle : Resource<Nothing>()
     data object Loading : Resource<Nothing>()
@@ -9,6 +10,7 @@ sealed class Resource<out T> {
     data class Error(val message: String, val code: Int? = null) : Resource<Nothing>()
 }
 
+// Fungsi untuk mengekstrak pesan error dari respons JSON backend (field "message" atau array "errors") agar mudah dibaca pengguna
 fun parseApiError(errorBody: String?, fallbackMessage: String = "Terjadi kesalahan pada server"): String {
     if (errorBody.isNullOrBlank()) return fallbackMessage
     return try {

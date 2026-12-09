@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ternakku.repository.Resource
 import com.example.ternakku.viewmodel.AuthViewModel
 
+// Layar pendaftaran akun baru untuk peternak sebelum dapat masuk ke aplikasi
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
@@ -28,6 +29,7 @@ fun RegisterScreen(
     onRegisterSuccess: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
+    // Menyimpan input username, email, password, visibilitas sandi, dan memantau status registrasi dari ViewModel
     var username by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -35,6 +37,7 @@ fun RegisterScreen(
 
     val registerState by authViewModel.registerState.collectAsState()
 
+    // Otomatis mereset state dan kembali ke halaman Login setelah pendaftaran berhasil
     LaunchedEffect(registerState) {
         if (registerState is Resource.Success) {
             authViewModel.resetStates()
@@ -42,6 +45,7 @@ fun RegisterScreen(
         }
     }
 
+    // Kerangka utama halaman dengan TopAppBar (tombol kembali) dan formulir pendaftaran
     Scaffold(
         topBar = {
             TopAppBar(
@@ -79,6 +83,7 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // Kolom input teks untuk username, email, dan password dengan fitur tampilkan/sembunyikan sandi
             OutlinedTextField(
                 value = username,
                 onValueChange = { username = it },
@@ -124,6 +129,7 @@ fun RegisterScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
+            // Menampilkan pesan error jika validasi/registrasi gagal serta tombol Daftar dengan indikator loading
             if (registerState is Resource.Error) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(

@@ -15,8 +15,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+// ViewModel untuk mengelola state katalog ternak, pencarian/filter real-time, serta operasi CRUD
 class HewanViewModel(private val hewanRepository: HewanRepository) : ViewModel() {
 
+    // StateFlow untuk menyimpan status pemuatan daftar katalog, data mentah, kata kunci pencarian, dan filter status
     private val _hewanListState = MutableStateFlow<Resource<List<HewanDto>>>(Resource.Idle)
     val hewanListState: StateFlow<Resource<List<HewanDto>>> = _hewanListState.asStateFlow()
 
@@ -44,20 +46,24 @@ class HewanViewModel(private val hewanRepository: HewanRepository) : ViewModel()
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    // StateFlow untuk memantau status pengambilan detail hewan dan hasil operasi tambah/edit/hapus (mutasi)
     private val _detailState = MutableStateFlow<Resource<HewanDto>>(Resource.Idle)
     val detailState: StateFlow<Resource<HewanDto>> = _detailState.asStateFlow()
 
     private val _mutationState = MutableStateFlow<Resource<String>>(Resource.Idle)
     val mutationState: StateFlow<Resource<String>> = _mutationState.asStateFlow()
 
+    // Memperbarui teks pencarian saat pengguna mengetik di kolom Search
     fun updateSearchQuery(query: String) {
         _searchQuery.value = query
     }
 
+    // Memperbarui kategori filter status ketersediaan ("semua", "tersedia", atau "terjual")
     fun updateStatusFilter(status: String) {
         _selectedStatusFilter.value = status
     }
 
+    // Mengambil seluruh data katalog hewan dari repository dan menyimpannya ke state
     fun loadAllHewan() {
         viewModelScope.launch {
             _hewanListState.value = Resource.Loading
@@ -69,6 +75,7 @@ class HewanViewModel(private val hewanRepository: HewanRepository) : ViewModel()
         }
     }
 
+    // Mengambil rincian satu data hewan berdasarkan ID untuk ditampilkan di halaman detail atau form edit
     fun loadHewanDetail(id: Int) {
         viewModelScope.launch {
             _detailState.value = Resource.Loading
@@ -76,6 +83,7 @@ class HewanViewModel(private val hewanRepository: HewanRepository) : ViewModel()
         }
     }
 
+    // Memvalidasi input form lalu mengirim data hewan baru ke repository dan memuat ulang daftar katalog
     fun createHewan(
         nama: String,
         jenis: String,
@@ -110,6 +118,7 @@ class HewanViewModel(private val hewanRepository: HewanRepository) : ViewModel()
         }
     }
 
+    // Memvalidasi input lalu memperbarui data hewan berdasarkan ID dan menyinkronkan ulang daftar serta detailnya
     fun updateHewan(
         id: Int,
         nama: String,
@@ -146,6 +155,7 @@ class HewanViewModel(private val hewanRepository: HewanRepository) : ViewModel()
         }
     }
 
+    // Menghapus data hewan berdasarkan ID melalui repository dan memperbarui daftar katalog
     fun deleteHewan(id: Int) {
         viewModelScope.launch {
             _mutationState.value = Resource.Loading
@@ -160,10 +170,12 @@ class HewanViewModel(private val hewanRepository: HewanRepository) : ViewModel()
         }
     }
 
+    // Mengembalikan status mutasi (tambah/edit/hapus) ke Idle agar notifikasi atau navigasi tidak berjalan berulang
     fun resetMutationState() {
         _mutationState.value = Resource.Idle
     }
 
+    // Factory untuk membuat instance HewanViewModel dengan menyuntikkan parameter HewanRepository
     class Factory(private val hewanRepository: HewanRepository) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

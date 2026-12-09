@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ternakku.repository.Resource
 import com.example.ternakku.viewmodel.HewanViewModel
 
+// Layar formulir serbaguna untuk menambah data ternak baru (hewanId = null) maupun mengedit data lama
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormHewanScreen(
@@ -23,6 +24,7 @@ fun FormHewanScreen(
     hewanViewModel: HewanViewModel,
     onNavigateBack: () -> Unit
 ) {
+    // Menentukan mode layar (Edit atau Tambah) serta menyimpan state input form dan status API
     val isEditMode = hewanId != null
 
     var nama by remember { mutableStateOf("") }
@@ -35,6 +37,7 @@ fun FormHewanScreen(
     val detailState by hewanViewModel.detailState.collectAsState()
     val mutationState by hewanViewModel.mutationState.collectAsState()
 
+    // Mengambil data lama dari server jika dalam mode Edit dan mengisi otomatis ke dalam kolom form
     LaunchedEffect(hewanId) {
         if (hewanId != null) {
             hewanViewModel.loadHewanDetail(hewanId)
@@ -54,6 +57,7 @@ fun FormHewanScreen(
         }
     }
 
+    // Kembali ke halaman sebelumnya secara otomatis setelah proses simpan/update berhasil
     LaunchedEffect(mutationState) {
         if (mutationState is Resource.Success) {
             hewanViewModel.resetMutationState()
@@ -61,6 +65,7 @@ fun FormHewanScreen(
         }
     }
 
+    // Kerangka utama halaman dengan TopAppBar yang judulnya menyesuaikan mode Tambah atau Edit
     Scaffold(
         topBar = {
             TopAppBar(
@@ -80,6 +85,7 @@ fun FormHewanScreen(
             )
         }
     ) { paddingValues ->
+        // Susunan kolom input teks (nama, jenis, tanggal lahir, harga khusus angka) dan pilihan status
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -146,6 +152,7 @@ fun FormHewanScreen(
                 }
             }
 
+            // Menampilkan pesan error validasi/server dan tombol simpan dengan indikator loading
             if (mutationState is Resource.Error) {
                 Text(
                     text = (mutationState as Resource.Error).message,

@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- [DITAMBAHKAN] Izin akses jaringan internet agar aplikasi bisa memanggil REST API -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -13,7 +14,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.TernakKU"
-        android:usesCleartextTraffic="true" >
+        android:usesCleartextTraffic="true" > <!-- [DITAMBAHKAN] android:usesCleartextTraffic="true" mengizinkan koneksi HTTP (non-HTTPS) ke server lokal -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

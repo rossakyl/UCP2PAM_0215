@@ -5,8 +5,10 @@ import com.example.ternakku.model.HewanRequest
 import com.example.ternakku.network.ApiService
 import java.io.IOException
 
+// Repository untuk menangani operasi CRUD data katalog hewan ternak ke REST API dan memetakan status error
 class HewanRepository(private val apiService: ApiService) {
 
+    // Mengambil seluruh daftar hewan ternak dari server (GET /hewan) serta menangani status 401 atau gangguan jaringan
     suspend fun getAllHewan(): Resource<List<HewanDto>> {
         return try {
             val response = apiService.getAllHewan()
@@ -25,6 +27,7 @@ class HewanRepository(private val apiService: ApiService) {
         }
     }
 
+    // Mengambil rincian satu data hewan berdasarkan ID tertentu (GET /hewan/{id})
     suspend fun getHewanById(id: Int): Resource<HewanDto> {
         return try {
             val response = apiService.getHewanById(id)
@@ -44,6 +47,7 @@ class HewanRepository(private val apiService: ApiService) {
         }
     }
 
+    // Mengirim data hewan ternak baru ke server untuk disimpan di database (POST /hewan)
     suspend fun createHewan(request: HewanRequest): Resource<HewanDto> {
         return try {
             val response = apiService.createHewan(request)
@@ -63,6 +67,7 @@ class HewanRepository(private val apiService: ApiService) {
         }
     }
 
+    // Memperbarui data atau status hewan ternak yang sudah ada berdasarkan ID (PUT /hewan/{id})
     suspend fun updateHewan(id: Int, request: HewanRequest): Resource<HewanDto> {
         return try {
             val response = apiService.updateHewan(id, request)
@@ -82,6 +87,7 @@ class HewanRepository(private val apiService: ApiService) {
         }
     }
 
+    // Menghapus data hewan ternak dari database berdasarkan ID (DELETE /hewan/{id})
     suspend fun deleteHewan(id: Int): Resource<String> {
         return try {
             val response = apiService.deleteHewan(id)

@@ -25,6 +25,7 @@ import com.example.ternakku.viewmodel.HewanViewModel
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 
+// Fungsi helper untuk memformat angka harga menjadi format mata uang Rupiah (contoh: Rp 25.000.000)
 fun formatRupiah(amount: Int): String {
     val symbols = DecimalFormatSymbols().apply {
         groupingSeparator = '.'
@@ -33,6 +34,7 @@ fun formatRupiah(amount: Int): String {
     return "Rp ${formatter.format(amount)}"
 }
 
+// Layar utama katalog yang menampilkan daftar ternak, pencarian, filter status, serta tombol tambah dan logout
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KatalogScreen(
@@ -42,6 +44,7 @@ fun KatalogScreen(
     onNavigateToCreate: () -> Unit,
     onLogout: () -> Unit
 ) {
+    // Mengambil state daftar hewan, hasil filter pencarian, dan username peternak dari ViewModel
     val hewanListState by hewanViewModel.hewanListState.collectAsState()
     val filteredList by hewanViewModel.filteredHewanList.collectAsState()
     val searchQuery by hewanViewModel.searchQuery.collectAsState()
@@ -49,6 +52,7 @@ fun KatalogScreen(
 
     val username = remember { authViewModel.getUsername() }
 
+    // Memuat data katalog saat layar pertama kali dibuka
     LaunchedEffect(Unit) {
         hewanViewModel.loadAllHewan()
     }
@@ -61,6 +65,7 @@ fun KatalogScreen(
         }
     }
 
+    // Kerangka halaman utama berisi TopAppBar (refresh & logout) dan tombol FAB tambah ternak
     Scaffold(
         topBar = {
             TopAppBar(
@@ -119,6 +124,7 @@ fun KatalogScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
+            // Filter Chip Status
             Spacer(modifier = Modifier.height(8.dp))
 
             // Filter Chip Status
@@ -137,6 +143,7 @@ fun KatalogScreen(
                 }
             }
 
+            // Menampilkan indikator loading, pesan error, status kosong, atau daftar kartu hewan sesuai state API
             Spacer(modifier = Modifier.height(8.dp))
 
             when (val state = hewanListState) {
@@ -186,6 +193,7 @@ fun KatalogScreen(
     }
 }
 
+// Komponen kartu reusable untuk menampilkan ringkasan informasi tiap hewan ternak dan badge statusnya
 @Composable
 fun HewanCard(
     hewan: HewanDto,

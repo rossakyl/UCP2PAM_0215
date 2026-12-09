@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ternakku.repository.Resource
 import com.example.ternakku.viewmodel.HewanViewModel
 
+// Layar untuk menampilkan rincian lengkap satu data hewan ternak beserta aksi Edit dan Hapus
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailHewanScreen(
@@ -28,6 +29,7 @@ fun DetailHewanScreen(
     val mutationState by hewanViewModel.mutationState.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
 
+    // Memuat detail hewan saat layar dibuka dan otomatis kembali jika proses hapus berhasil
     LaunchedEffect(hewanId) {
         hewanViewModel.loadHewanDetail(hewanId)
     }
@@ -39,6 +41,7 @@ fun DetailHewanScreen(
         }
     }
 
+    // Dialog konfirmasi sebelum menghapus data hewan secara permanen
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
@@ -62,6 +65,7 @@ fun DetailHewanScreen(
         )
     }
 
+    // Struktur utama halaman dengan TopAppBar (tombol kembali, edit, dan hapus)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -94,6 +98,7 @@ fun DetailHewanScreen(
                 .padding(paddingValues)
                 .padding(20.dp)
         ) {
+            // Menampilkan loading, pesan error, atau kartu informasi detail hewan sesuai state API
             when (val state = detailState) {
                 is Resource.Loading -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -163,6 +168,7 @@ fun DetailHewanScreen(
     }
 }
 
+// Komponen baris reusable untuk menampilkan pasangan label dan nilai informasi ternak
 @Composable
 private fun DetailInfoRow(label: String, value: String) {
     Row(
